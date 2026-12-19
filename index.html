@@ -1,0 +1,30 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tower of Hanoi · The 20-Minute Challenge</title><link rel="stylesheet" href="style.css"></head><body>
+<header><div class="brand"><h1>Tower of Hanoi</h1><span>The 20-Minute Challenge!</span></div>
+<nav role="tablist" aria-label="Mode"><button id="tabPlay" role="tab" aria-selected="true">Play</button><button id="tabLab" role="tab" aria-selected="false">Algorithm Lab</button></nav>
+<div class="right"><button id="mute" aria-pressed="false">Sound on</button><div id="timer" role="timer" aria-label="Time remaining">20:00</div></div></header>
+<div id="bar"><i id="barFill"></i></div>
+<main class="layout">
+<section class="arena">
+<div class="stats"><div><b id="moves">0</b><span>moves of <em id="minimum">7</em> minimum</span></div><div><b id="eff">—</b><span>optimal moves left</span></div><div><b id="hints">0/3</b><span>hints used</span></div></div>
+<div class="stage"><div id="board" aria-label="Puzzle board"></div>
+<div id="overlay"><div class="card"><h2>Move the tower from A to C</h2><p>Only the top disk moves, and a larger disk never sits on a smaller one. You have 20 minutes to solve as many puzzles as you can.</p><button id="start" class="primary">Start challenge</button><small>Tip: keys 1, 2 and 3 select pegs A, B and C.</small></div></div></div>
+<p id="message" role="status" aria-live="polite">Pick a level, then start the challenge.</p>
+<div id="controls"><button id="hint">Hint</button><button id="undo">Undo</button><button id="restart">Restart puzzle</button></div>
+<div id="playback" hidden><button id="prev">Previous</button><button id="next">Next</button><button id="auto">Autoplay</button><button id="pause">Pause</button><span id="step"></span></div>
+<div id="levels" role="group" aria-label="Difficulty"><button data-n="3">Initiate<small>3 disks</small></button><button data-n="4">Strategist<small>4 disks</small></button><button data-n="5">Master<small>5 disks</small></button></div>
+</section>
+<aside class="side">
+<section class="panel"><h2>State space</h2><canvas id="space" role="img" aria-label="Graph of every legal position. The glowing dot is the current position."></canvas><p class="note">Every dot is a legal position (3ⁿ in total). The glowing dot is you, cyan is your path and dashed amber is the shortest route to the goal. Click a ringed neighbour to make that move.</p></section>
+<section class="panel" id="framesPanel" hidden><h2>Call stack</h2><div id="frames"></div><p id="depth" class="note"></p></section>
+<section class="panel"><h2>Stack inspector</h2><div id="stacks"></div><p id="operation">The top element is removed first (LIFO).</p></section>
+<section class="panel"><h2>Move history</h2><ol id="history"></ol><p id="errors"></p></section>
+</aside>
+<section id="lab" class="panel wide" hidden><h2>Recursion and complexity</h2>
+<p>Move n−1 disks to the spare peg, move disk n to the target, then move the n−1 disks on top of it. T(n) = 2T(n−1) + 1 with T(1) = 1, so the minimum is 2ⁿ − 1 moves. Time is Θ(2ⁿ), the recursion stack is Θ(n), and the stored move list is Θ(2ⁿ).</p>
+<h3>Minimum moves by disk count</h3><div id="chart"></div>
+<h3>Recursive execution tree <small id="treeNote"></small></h3><div id="tree"></div></section>
+</main>
+<footer>Tower of Hanoi · Data Structures &amp; Algorithms</footer>
+<dialog id="summary"><h2 id="summaryTitle"></h2><div id="stars" aria-hidden="true"></div><div id="big"></div><div id="spark"></div><div id="summaryBody"></div><div class="row"><button id="close">Close</button><button id="advance" class="primary">Next level</button></div></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script src="js/core.js"></script><script src="js/fx.js"></script><script src="js/ui.js"></script></body></html>

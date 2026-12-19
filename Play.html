@@ -1,0 +1,242 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tower of Hanoi · The 20-Minute Challenge</title><style>:root{color-scheme:dark;--bg:#070b13;--panel:#0e1524;--line:#223049;--text:#eef2fb;--mute:#93a3bf;--accent:#7c8cff;--ok:#34d399;--warn:#fbbf24;--bad:#fb7185;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse 80% 40% at 50% 0,#16224a 0,transparent 70%);min-height:100vh}
+body:before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(40% 35% at 20% 25%,#4f46e52e,transparent 70%),radial-gradient(35% 40% at 80% 70%,#22d3ee1f,transparent 70%);animation:drift 28s ease-in-out infinite alternate}
+[hidden]{display:none!important}h1,h2,h3,p,ol{margin:0}small{color:var(--mute)}
+button{font:inherit;color:inherit;background:#15203a;border:1px solid #2d3d5c;border-radius:10px;min-height:44px;padding:0 16px;cursor:pointer;transition:background .15s,border-color .15s}
+button:not(:disabled):hover{background:#1f2d4f;border-color:#46598a}button:disabled{opacity:.4;cursor:default}button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:#4f5bd5;border-color:#8b97ff;font-weight:700}.primary:not(:disabled):hover{background:#6470ea}
+header{position:sticky;top:0;z-index:10;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:12px;padding:10px clamp(12px,3vw,32px);background:#070b13ee;backdrop-filter:blur(12px)}
+.brand h1{font-size:clamp(20px,3vw,28px);letter-spacing:-.03em;line-height:1.1}.brand span{color:var(--mute);font-size:13px}
+nav{display:flex;gap:4px;background:#0c1322;border:1px solid var(--line);border-radius:12px;padding:4px}nav button{border:0;background:transparent;min-height:38px}nav button[aria-selected=true]{background:#2a3770;font-weight:700}
+#timer{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;color:#67e8f9}#timer.warning{color:var(--warn)}#timer.critical{color:var(--bad)}
+#bar{height:4px;background:#14203a;position:sticky;top:64px;z-index:10}#barFill{display:block;height:100%;width:100%;background:#67e8f9;transition:width .3s linear}#bar.warning #barFill{background:var(--warn)}#bar.critical #barFill{background:var(--bad)}
+.layout{max-width:1280px;margin:auto;padding:clamp(12px,2.5vw,28px);display:grid;grid-template-columns:minmax(0,1.75fr) minmax(280px,1fr);gap:20px;align-items:start}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}.stats div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px}.stats b{display:block;font-size:26px;font-variant-numeric:tabular-nums;letter-spacing:-.03em}.stats span{color:var(--mute);font-size:12px}.stats em{font-style:normal;color:var(--text)}
+.stage{position:relative;border:1px solid var(--line);border-radius:16px;background:radial-gradient(ellipse at 50% 80%,#243455,#0a1020 72%);padding:14px}
+#board{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;height:clamp(250px,44vh,390px)}
+.peg{position:relative;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;background:transparent;border:1px solid transparent;border-radius:12px;padding:0 4px 6px;min-height:0;font-size:clamp(11px,1.5vw,15px)}
+.peg:before{content:"";position:absolute;bottom:46px;height:74%;width:12px;border-radius:6px;background:linear-gradient(90deg,#334155,#e2e8f0 48%,#475569);box-shadow:4px 3px 8px #0006}
+.peg.selected{border-color:var(--accent);background:#7c8cff14}.peg.dest{border:2px dashed var(--warn)}.peg.src .disk:first-of-type{animation:pulse .9s ease-in-out infinite}
+.peg.shake{animation:shake .35s}
+.disk{position:relative;z-index:2;height:clamp(22px,4.4vh,34px);margin-top:3px;border-radius:50%/28%;display:grid;place-items:center;color:#0b1020;font-weight:800;background-image:linear-gradient(180deg,#fff7 0,#fff2 25%,#0000 45%,#0005 100%);box-shadow:inset 0 2px 2px #fff6,inset 0 -3px 4px #0004,0 5px 8px #0006}
+.peg.selected .disk:first-of-type{transform:translateY(-14px)}
+.base{position:relative;z-index:1;width:100%;height:14px;margin-top:2px;border-radius:50%;background:linear-gradient(#64748b,#263449);box-shadow:0 8px 12px #0007}.plabel{margin-top:8px;color:var(--mute);height:20px}.plabel kbd{font:inherit;font-size:11px;border:1px solid #33425f;border-radius:5px;padding:0 5px;margin-left:6px}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;padding:16px;background:#070b1399;backdrop-filter:blur(3px);border-radius:16px;z-index:5}
+.card{max-width:420px;text-align:center;display:grid;gap:14px;justify-items:center}.card h2{font-size:clamp(22px,3.4vw,32px);letter-spacing:-.04em}.card p{color:#c3cee2;line-height:1.5}.card .primary{min-width:200px;min-height:52px;font-size:17px}
+#message{min-height:24px;margin:14px 0 10px;color:#cbd5e1}#controls,#playback{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#controls button,#playback button{flex:1}#step{color:var(--mute);font-variant-numeric:tabular-nums}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}#levels button{display:grid;padding:8px;text-align:center;line-height:1.25}#levels button.on{background:#2a3770;border-color:var(--accent);font-weight:700}
+.side{display:grid;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}.panel h2{font-size:17px;letter-spacing:-.02em;margin-bottom:12px}.panel h3{font-size:15px;margin:20px 0 10px}.wide{grid-column:1/-1}.wide p{line-height:1.6;max-width:75ch;color:#c9d4e8}
+#stacks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-items:end}.stk{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;min-height:150px;background:#080e19;border:1px solid var(--line);border-radius:8px;padding:6px}
+.stk h4{margin:0 0 auto;font-size:12px;color:var(--mute);font-weight:600}.cell{text-align:center;padding:3px;border-radius:5px;background:#16213a;border-left:4px solid var(--c);font-variant-numeric:tabular-nums;font-size:13px}.cell.top{background:#26346a;font-weight:700}.cell.top:after{content:" ← top";font-size:10px;color:#a5b4fc}.cell.empty{color:#64748b;border-left-color:#334155;background:transparent}.cell.flash{animation:flash .7s}
+#operation{margin-top:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:#a5b4fc;line-height:1.5}
+#history{max-height:190px;overflow:auto;padding-left:22px;line-height:1.7;font-size:14px;color:#cbd5e1}#errors{margin-top:8px;color:var(--bad);font-size:13px}
+#chart div{margin:6px 0;padding:6px 10px;min-width:70px;border-radius:6px;background:#2b3470;font-variant-numeric:tabular-nums;font-size:13px}#chart div.cur{background:linear-gradient(90deg,#4f5bd5,#8b97ff);font-weight:700}
+#tree{overflow-x:auto;padding-bottom:8px}.tree-svg{display:block}.tree-svg rect{fill:#16213a;stroke:#4a5b82}.tree-svg .base rect{stroke:var(--ok)}.tree-svg text{fill:#e2e8f0;font-size:11px;text-anchor:middle}.tree-svg path{stroke:#4a5b82;fill:none}.tree-svg .active rect{fill:#4f5bd5;stroke:#c7d2fe;stroke-width:2}
+dialog{border:1px solid var(--accent);border-radius:16px;background:#101a30;color:var(--text);padding:28px;width:min(440px,92vw);text-align:center}dialog::backdrop{background:#000b}
+#summaryTitle{font-size:26px;letter-spacing:-.03em}#stars{font-size:34px;color:var(--warn);letter-spacing:6px;margin:6px 0}#big{font-size:44px;font-weight:800;letter-spacing:-.04em}
+#summaryBody{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0}#summaryBody div{background:#0a1224;border-radius:10px;padding:10px}#summaryBody b{display:block;font-size:20px}#summaryBody span{color:var(--mute);font-size:12px}.row{display:flex;gap:10px}.row button{flex:1}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:100}
+.right{justify-self:end;display:flex;align-items:center;gap:12px}.right button{min-height:36px;padding:0 12px;font-size:13px}
+#space{display:block;width:100%;aspect-ratio:1/.92;background:#080e19;border:1px solid var(--line);border-radius:10px}.note{margin-top:10px;font-size:12px;color:var(--mute);line-height:1.5}
+.frame{padding:7px 10px;margin-top:4px;border-radius:7px;background:#16213a;border-left:4px solid #6366f1;font:12.5px ui-monospace,Menlo,monospace}.frame.top{background:#26346a;border-left-color:#fbbf24}.frame.empty{border-left-color:#334155;color:var(--mute)}#frames{display:flex;flex-direction:column;min-height:60px}
+#board{user-select:none;-webkit-user-select:none}.peg .disk:first-of-type{cursor:grab;touch-action:none}.disk.dragging{z-index:20;cursor:grabbing;transition:none;box-shadow:0 14px 22px #0008}.peg.ok{border:2px solid var(--ok);background:#34d39914}.peg.no{border:2px solid var(--bad);background:#fb718514}
+body.warning .stage{box-shadow:0 0 0 1px #fbbf2455,0 0 28px #fbbf2430}body.critical .stage{animation:urgent 1s ease-in-out infinite}
+#spark{margin:14px 0 0}#spark small{display:block;margin-top:4px}.opt{fill:none;stroke:#64748b;stroke-width:2;stroke-dasharray:4 4}.mine{fill:none;stroke:#22d3ee;stroke-width:2.5}
+@keyframes drift{to{transform:translate(4%,3%) rotate(6deg) scale(1.08)}}@keyframes urgent{50%{box-shadow:0 0 0 2px #fb718588,0 0 44px #fb718566}}
+footer{text-align:center;color:#7f8fab;font-size:12px;padding:20px}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #fbbf2466,0 5px 8px #0006}}@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes flash{from{background:#6d7cff}}
+@media(max-width:860px){.layout{grid-template-columns:1fr}header{grid-template-columns:1fr auto}nav{grid-column:1/-1;order:3;justify-self:stretch}nav button{flex:1}#bar{top:112px}}
+@media(max-width:520px){.stats b{font-size:21px}.stats div{padding:8px 10px}#board{gap:2px;height:260px}.peg:before{width:8px}.plabel kbd{display:none}}
+@media(prefers-reduced-motion:reduce){*,*:before{animation:none!important;transition:none!important}}
+</style></head><body>
+<header><div class="brand"><h1>Tower of Hanoi</h1><span>The 20-Minute Challenge!</span></div>
+<nav role="tablist" aria-label="Mode"><button id="tabPlay" role="tab" aria-selected="true">Play</button><button id="tabLab" role="tab" aria-selected="false">Algorithm Lab</button></nav>
+<div class="right"><button id="mute" aria-pressed="false">Sound on</button><div id="timer" role="timer" aria-label="Time remaining">20:00</div></div></header>
+<div id="bar"><i id="barFill"></i></div>
+<main class="layout">
+<section class="arena">
+<div class="stats"><div><b id="moves">0</b><span>moves of <em id="minimum">7</em> minimum</span></div><div><b id="eff">—</b><span>optimal moves left</span></div><div><b id="hints">0/3</b><span>hints used</span></div></div>
+<div class="stage"><div id="board" aria-label="Puzzle board"></div>
+<div id="overlay"><div class="card"><h2>Move the tower from A to C</h2><p>Only the top disk moves, and a larger disk never sits on a smaller one. You have 20 minutes to solve as many puzzles as you can.</p><button id="start" class="primary">Start challenge</button><small>Tip: keys 1, 2 and 3 select pegs A, B and C.</small></div></div></div>
+<p id="message" role="status" aria-live="polite">Pick a level, then start the challenge.</p>
+<div id="controls"><button id="hint">Hint</button><button id="undo">Undo</button><button id="restart">Restart puzzle</button></div>
+<div id="playback" hidden><button id="prev">Previous</button><button id="next">Next</button><button id="auto">Autoplay</button><button id="pause">Pause</button><span id="step"></span></div>
+<div id="levels" role="group" aria-label="Difficulty"><button data-n="3">Initiate<small>3 disks</small></button><button data-n="4">Strategist<small>4 disks</small></button><button data-n="5">Master<small>5 disks</small></button></div>
+</section>
+<aside class="side">
+<section class="panel"><h2>State space</h2><canvas id="space" role="img" aria-label="Graph of every legal position. The glowing dot is the current position."></canvas><p class="note">Every dot is a legal position (3ⁿ in total). The glowing dot is you, cyan is your path and dashed amber is the shortest route to the goal. Click a ringed neighbour to make that move.</p></section>
+<section class="panel" id="framesPanel" hidden><h2>Call stack</h2><div id="frames"></div><p id="depth" class="note"></p></section>
+<section class="panel"><h2>Stack inspector</h2><div id="stacks"></div><p id="operation">The top element is removed first (LIFO).</p></section>
+<section class="panel"><h2>Move history</h2><ol id="history"></ol><p id="errors"></p></section>
+</aside>
+<section id="lab" class="panel wide" hidden><h2>Recursion and complexity</h2>
+<p>Move n−1 disks to the spare peg, move disk n to the target, then move the n−1 disks on top of it. T(n) = 2T(n−1) + 1 with T(1) = 1, so the minimum is 2ⁿ − 1 moves. Time is Θ(2ⁿ), the recursion stack is Θ(n), and the stored move list is Θ(2ⁿ).</p>
+<h3>Minimum moves by disk count</h3><div id="chart"></div>
+<h3>Recursive execution tree <small id="treeNote"></small></h3><div id="tree"></div></section>
+</main>
+<footer>Tower of Hanoi · Data Structures &amp; Algorithms</footer>
+<dialog id="summary"><h2 id="summaryTitle"></h2><div id="stars" aria-hidden="true"></div><div id="big"></div><div id="spark"></div><div id="summaryBody"></div><div class="row"><button id="close">Close</button><button id="advance" class="primary">Next level</button></div></dialog>
+<canvas id="fx" aria-hidden="true"></canvas>
+<script>(function(g){
+class Stack { constructor(cap=5){this.data=new Array(cap);this.top=0} push(v){if(this.top===this.data.length)throw Error('Full stack');this.data[this.top++]=v} pop(){if(this.isEmpty())throw Error('Empty stack');return this.data[--this.top]} peek(){return this.data[this.top-1]} isEmpty(){return this.top===0} size(){return this.top} values(){return this.data.slice(0,this.top)} }
+function solve(n,a=0,b=1,c=2,out=[]){if(n<1)return out;solve(n-1,a,c,b,out);out.push({disk:n,from:a,to:c});solve(n-1,b,a,c,out);return out}
+class Game{constructor(n){this.n=n;this.pegs=Array.from({length:3},()=>new Stack(n));for(let i=n;i;i--)this.pegs[0].push(i);this.history=[]} move(a,b){if(a===b)return 'Choose a different peg.';let x=this.pegs[a],y=this.pegs[b];if(x.isEmpty())return 'Source peg contains no disks.';if(!y.isEmpty()&&x.peek()>y.peek())return 'A larger disk cannot sit on a smaller disk.';let disk=x.pop();y.push(disk);this.history.push({disk,from:a,to:b});return null} undo(){let m=this.history.pop();if(!m)return false;this.pegs[m.from].push(this.pegs[m.to].pop());return true} won(){return this.pegs[2].size()===this.n} state(){let s=Array(this.n);this.pegs.forEach((p,i)=>p.values().forEach(d=>s[d-1]=i));return s}}
+function neighbors(s){let tops=[-1,-1,-1];s.forEach((p,i)=>{if(tops[p]<0)tops[p]=i});let out=[];for(let a=0;a<3;a++)for(let b=0;b<3;b++)if(a!==b&&tops[a]>=0&&(tops[b]<0||tops[a]<tops[b])){let t=s.slice();t[tops[a]]=b;out.push({state:t,move:{disk:tops[a]+1,from:a,to:b}})}return out}
+function hint(s){let q=[{s,first:null}],seen=new Set([s.join('')]);for(let i=0;i<q.length;i++){let x=q[i];if(x.s.every(p=>p===2))return x.first;for(let e of neighbors(x.s)){let k=e.state.join('');if(!seen.has(k)){seen.add(k);q.push({s:e.state,first:x.first||e.move})}}}return null}
+class Clock{constructor(now=()=>Date.now()){this.now=now;this.deadline=null} start(){if(this.deadline===null)this.deadline=this.now()+1200000} remaining(){return this.deadline===null?1200:Math.max(0,Math.ceil((this.deadline-this.now())/1000))}}
+const api={Stack,Game,solve,hint,neighbors,Clock};if(typeof module!=='undefined')module.exports=api;else g.Hanoi=api;
+})(globalThis);
+</script><script>/* Sound, particles, state-space graph, drag-and-drop, call-stack frames and the results graph.
+   Loaded before ui.js; it reads ui.js globals (game, demo, tab, sel...) only at call time. */
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches,NS='http://www.w3.org/2000/svg',S=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e},byId=id=>document.getElementById(id);
+
+/* ---- Sound: tiny WebAudio synth, no audio files ---- */
+let AC=null,muted=false;
+function sfx(k){if(muted)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){return}
+ const t=AC.currentTime,tone=(f,d,ty='sine',v=.08,at=0,to=f)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=ty;o.frequency.setValueAtTime(f,t+at);o.frequency.exponentialRampToValueAtTime(to,t+at+d);g.gain.setValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(.0001,t+at+d);o.connect(g);g.connect(AC.destination);o.start(t+at);o.stop(t+at+d+.02)};
+ const kit={lift:()=>tone(520,.09,'triangle',.07,0,780),drop:()=>tone(170,.16,'triangle',.14,0,70),bad:()=>tone(120,.22,'sawtooth',.06,0,80),hint:()=>{tone(880,.12,'sine',.06);tone(1320,.18,'sine',.05,.1)},start:()=>[392,523,659].forEach((f,i)=>tone(f,.2,'triangle',.07,i*.09)),win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.35,'triangle',.08,i*.11)),lose:()=>[392,330,262].forEach((f,i)=>tone(f,.4,'sawtooth',.05,i*.18)),tick:()=>tone(1000,.05,'square',.03),warn:()=>{tone(660,.12,'square',.04);tone(660,.12,'square',.04,.18)}};
+ kit[k]&&kit[k]()}
+byId('mute').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'Sound off':'Sound on';e.currentTarget.setAttribute('aria-pressed',muted)};
+
+/* ---- Particles: landing dust and win confetti on one fixed full-screen canvas ---- */
+const fx=byId('fx'),fxc=fx.getContext('2d');let P=[];
+function sizeFx(){const d=devicePixelRatio||1;fx.width=innerWidth*d;fx.height=innerHeight*d;fxc.setTransform(d,0,0,d,0,0)}addEventListener('resize',sizeFx);sizeFx();
+function burst(el){if(RM)return;const r=el.getBoundingClientRect(),c=el.style.backgroundColor||'#fff';for(let i=0;i<18;i++){const a=Math.PI*(1+Math.random());P.push({x:r.left+r.width*(.1+.8*Math.random()),y:r.bottom-2,vx:Math.cos(a)*(1+Math.random()*2.2),vy:Math.sin(a)*(1+Math.random()*2.5),l:1,c,s:2+Math.random()*2,g:.12,k:600})}}
+function confetti(){if(RM)return;const cols=['#22d3ee','#60a5fa','#8b5cf6','#e879f9','#fbbf24'];for(let i=0;i<150;i++)P.push({x:Math.random()*innerWidth,y:-10-Math.random()*80,vx:(Math.random()-.5)*3,vy:1+Math.random()*3,l:2.2,c:cols[i%5],s:3+Math.random()*4,g:.04,k:1400,w:1.6})}
+function drawFx(dt){fxc.clearRect(0,0,innerWidth,innerHeight);P=P.filter(p=>p.l>0&&p.y<innerHeight+20);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;p.l-=dt/p.k;fxc.globalAlpha=Math.max(0,Math.min(1,p.l));fxc.fillStyle=p.c;fxc.fillRect(p.x,p.y,p.s,p.s*(p.w||1))}fxc.globalAlpha=1}
+
+/* ---- State-space graph: the Sierpinski triangle of all 3^n legal positions ---- */
+const sp=byId('space'),spc=sp.getContext('2d'),CORN=[[.5,.1],[.08,.86],[.92,.86]];
+let gn=0,GN=[],GE=[],gidx=new Map(),cur=null,path=[],trail=[],sig='',hov=-1;
+const C0=[.5,.6],pos=s=>{let p=C0;for(let k=0;k<s.length;k++)p=[(CORN[s[k]][0]+p[0])/2,(CORN[s[k]][1]+p[1])/2];const f=2**-s.length;return [(p[0]-C0[0]*f)/(1-f),(p[1]-C0[1]*f)/(1-f)]},key=s=>s.join('');
+function build(n){if(gn===n)return;gn=n;GN=[];GE=[];gidx=new Map();(function f(s){if(s.length===n){gidx.set(key(s),GN.length);GN.push({s,p:pos(s)});return}for(let i=0;i<3;i++)f([...s,i])})([]);GN.forEach((a,i)=>Hanoi.neighbors(a.s).forEach(e=>{const j=gidx.get(key(e.state));if(j>i)GE.push([i,j])}));cur=null}
+function optPath(s){const out=[s];let g=0;while(!s.every(p=>p===2)&&g++<40){const m=Hanoi.hint(s);if(!m)break;s=s.slice();s[m.disk-1]=m.to;out.push(s)}return out}
+const nodeAt=s=>GN[gidx.get(key(s))];
+function nearest(e){const r=sp.getBoundingClientRect();let b=-1,bd=14;GN.forEach((n,i)=>{const d=Math.hypot(8+n.p[0]*(r.width-16)-(e.clientX-r.left),8+n.p[1]*(r.height-16)-(e.clientY-r.top));if(d<bd){bd=d;b=i}});return b}
+sp.onmousemove=e=>{hov=nearest(e);sp.style.cursor=hov>=0&&!lab()&&Hanoi.neighbors(game.state()).some(x=>key(x.state)===key(GN[hov].s))?'pointer':'default'};sp.onmouseleave=()=>hov=-1;
+sp.onclick=e=>{if(lab()||!active()||over)return;const i=nearest(e);if(i<0)return;const m=Hanoi.neighbors(game.state()).find(x=>key(x.state)===key(GN[i].s));if(m){sel=null;choose(m.move.from);choose(m.move.to)}};
+function drawGraph(t){
+ const g=lab()?demo:game;build(g.n);const W=sp.clientWidth,H=sp.clientHeight,d=devicePixelRatio||1;if(sp.width!==Math.round(W*d)){sp.width=Math.round(W*d);sp.height=Math.round(H*d)}
+ const c=spc;c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
+ const sg=key(g.state())+g.n+tab+g.history.length;if(sg!==sig){sig=sg;path=optPath(g.state());const s=Array(g.n).fill(0);trail=[s.slice()];g.history.forEach(m=>{s[m.disk-1]=m.to;trail.push(s.slice())})}
+ const X=p=>8+p[0]*(W-16),Y=p=>8+p[1]*(H-16),r=g.n===5?2.2:g.n===4?3.2:4.5;
+ c.lineWidth=1;c.strokeStyle='#26354f';c.beginPath();GE.forEach(([a,b])=>{c.moveTo(X(GN[a].p),Y(GN[a].p));c.lineTo(X(GN[b].p),Y(GN[b].p))});c.stroke();
+ const line=(arr,col,w,dash)=>{c.beginPath();arr.forEach((s,i)=>{const p=nodeAt(s).p;i?c.lineTo(X(p),Y(p)):c.moveTo(X(p),Y(p))});c.strokeStyle=col;c.lineWidth=w;c.setLineDash(dash||[]);c.lineDashOffset=dash?-t/40:0;c.stroke();c.setLineDash([])};
+ line(trail,'#22d3ee',2.5);line(path,'#fbbf24',2,RM?null:[6,5]);
+ GN.forEach(n=>{c.beginPath();c.arc(X(n.p),Y(n.p),r,0,7);c.fillStyle='#3d4d70';c.fill()});
+ const nb=Hanoi.neighbors(g.state());if(!lab()&&active()&&!over)nb.forEach(e=>{const p=nodeAt(e.state).p;c.beginPath();c.arc(X(p),Y(p),r+2.5+(RM?0:Math.sin(t/250)),0,7);c.strokeStyle='#e0e7ff';c.lineWidth=1.5;c.stroke()});
+ if(hov>=0){const p=GN[hov].p;c.beginPath();c.arc(X(p),Y(p),r+4,0,7);c.strokeStyle='#fff';c.lineWidth=2;c.stroke()}
+ const tp=nodeAt(g.state()).p;cur=cur&&!RM?[cur[0]+(tp[0]-cur[0])*.18,cur[1]+(tp[1]-cur[1])*.18]:tp;
+ const gr=c.createRadialGradient(X(cur),Y(cur),0,X(cur),Y(cur),r*6);gr.addColorStop(0,'#fbbf24cc');gr.addColorStop(1,'#fbbf2400');c.fillStyle=gr;c.beginPath();c.arc(X(cur),Y(cur),r*6,0,7);c.fill();
+ c.beginPath();c.arc(X(cur),Y(cur),r+1.5,0,7);c.fillStyle='#fff';c.fill();
+ c.font='11px system-ui,sans-serif';c.fillStyle='#93a3bf';const sh=hov>=0?GN[hov].s:g.state();c.fillText((hov>=0?'Position: ':'Now: ')+sh.map((p,i)=>`d${i+1}${L[p]}`).join(' '),8,H-4);
+ c.fillText('Start',X(CORN[0])+10,Y(CORN[0])+4);c.fillStyle='#34d399';c.fillText('Goal',X(CORN[2])-14,Y(CORN[2])-10)}
+
+/* ---- Drag and drop: click-click still works; pointer events add dragging ---- */
+let drag=null,dragged=false;const boardEl=byId('board');
+const pegAt=(e,from)=>{const p=document.elementsFromPoint(e.clientX,e.clientY).map(x=>x.closest('.peg')).find(p=>p&&p!==boardEl.children[from]);return p?[...boardEl.children].indexOf(p):-1};
+const legal=(a,b)=>{const x=game.pegs[a],y=game.pegs[b];return !x.isEmpty()&&(y.isEmpty()||x.peek()<y.peek())};
+boardEl.addEventListener('pointerdown',e=>{const d=e.target.closest('.disk');if(!d||e.button||lab()||!active()||over)return;const peg=d.closest('.peg');if(d!==peg.querySelector('.disk'))return;drag={d,i:[...boardEl.children].indexOf(peg),x:e.clientX,y:e.clientY,on:false}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.on){if(Math.hypot(dx,dy)<7)return;drag.on=true;sel=drag.i;hl=null;drag.d.classList.add('dragging');sfx('lift');msg('Drop the disk on a peg.')}
+ drag.d.style.transform=`translate(${dx}px,${dy}px)`;const t=pegAt(e,drag.i);[...boardEl.children].forEach((p,j)=>{p.classList.toggle('ok',t===j&&legal(drag.i,j));p.classList.toggle('no',t===j&&!legal(drag.i,j))})});
+addEventListener('pointerup',e=>{if(!drag)return;const D=drag;drag=null;if(!D.on)return;dragged=true;setTimeout(()=>dragged=false,0);const t=pegAt(e,D.i);[...boardEl.children].forEach(p=>p.classList.remove('ok','no'));if(t<0){sel=null;render();msg('Move cancelled.');return}choose(t)});
+addEventListener('pointercancel',()=>{if(drag&&drag.on){sel=null;render()}drag=null});
+
+/* ---- Lab: live recursion call stack for the current step ---- */
+function onRender(){const on=lab();byId('framesPanel').hidden=!on;if(!on)return;const box=byId('frames');box.replaceChildren();let chain=[];if(step>0&&step<=treeNodes.length)for(let n=treeNodes[step-1];n;n=n.parent)chain.push(n);
+ if(!chain.length)box.append(el('div','frame empty',step?'All calls have returned.':'No call yet. Press Next.'));
+ chain.forEach((n,i)=>box.append(el('div','frame'+(i?'':' top'),`Hanoi(${n.k}, ${L[n.a]} → ${L[n.c]}, via ${L[3-n.a-n.c]})`)));
+ byId('depth').textContent=`Depth ${chain.length}. The deepest call chain is ${demo.n}, so extra memory grows as Θ(n) while the moves grow as Θ(2ⁿ).`}
+
+/* ---- Results: moves still needed after each move, yours against optimal ---- */
+function spark(){const run=new Game(game.n),pts=[left(run.state())];game.history.forEach(m=>{run.move(m.from,m.to);pts.push(left(run.state()))});
+ const mx=pts[0],W=300,H=110,X=i=>10+i*(W-20)/Math.max(pts.length-1,1),Y=v=>H-10-v*(H-20)/mx,svg=S('svg',{viewBox:`0 0 ${W} ${H}`,width:'100%',role:'img','aria-label':'Moves still needed after each move, yours against optimal'});
+ svg.append(S('polyline',{points:`${X(0)},${Y(mx)} ${X(mx)},${Y(0)}`,class:'opt'}),S('polyline',{points:pts.map((v,i)=>`${X(i)},${Y(v)}`).join(' '),class:'mine'}));
+ byId('spark').replaceChildren(svg,el('small','','Moves still needed after each move: yours (solid) against optimal (dashed).'))}
+
+let lastT=0;function frame(t){requestAnimationFrame(frame);if(document.hidden){lastT=t;return}const dt=Math.min(50,t-lastT||16);lastT=t;drawGraph(t);drawFx(dt)}requestAnimationFrame(frame);
+</script><script>const {Game,solve,hint,Clock}=Hanoi,$=id=>document.getElementById(id),L='ABC',NAMES=['Source','Spare','Target'],COL=['','#22d3ee','#60a5fa','#8b5cf6','#e879f9','#fbbf24'],MAXH=3,REDUCED=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let game=new Game(3),demo=new Game(3),clock=new Clock(),tab='play',sel=null,hl=null,hints=0,total=0,done=0,levels=new Set(),over=false,play=null,expired=false,seq=solve(3),step=0,ph=0,t0=0,warn=0,last=null,shakeAt=null,treeNodes=[],lastR=-1;
+const desc=m=>`Disk ${m.disk}: ${L[m.from]} → ${L[m.to]}`,lab=()=>tab==='lab',el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!==undefined)e.textContent=txt;return e};
+/* Exact optimal distance to the goal: park smaller disks on the spare peg, move disk k, rebuild on top. */
+function left(s){const f=(k,t)=>k===0?0:s[k-1]===t?f(k-1,t):f(k-1,3-s[k-1]-t)+1+2**(k-1)-1;return f(s.length,2)}
+function active(){if(clock.deadline===null||expired)return false;if(clock.remaining()===0){tick();return false}return true}
+function stop(){clearInterval(play);play=null}function msg(t){$('message').textContent=t}
+
+function render(){
+ const g=lab()?demo:game,board=$('board');board.replaceChildren();
+ g.pegs.forEach((p,i)=>{const b=el('button','peg'+(sel===i?' selected':'')+(hl&&hl.to===i?' dest':'')+(hl&&hl.from===i?' src':'')+(shakeAt===i?' shake':''));
+  b.setAttribute('aria-label',`Peg ${L[i]}, ${NAMES[i]}: ${p.values().join(', ')||'empty'}`);b.setAttribute('aria-disabled',lab());b.onclick=()=>{if(dragged)return;choose(i)};
+  p.values().reverse().forEach(d=>{const x=el('div','disk',d);x.style.width=(22+d*14)+'%';x.style.backgroundColor=COL[d];b.append(x)});
+  const lb=el('span','plabel',`${L[i]} · ${NAMES[i]}`);lb.append(el('kbd','',i+1));b.append(el('div','base'),lb);board.append(b)});
+ shakeAt=null;
+ const m=g.history.length,min=2**g.n-1;$('moves').textContent=m;$('minimum').textContent=min;$('eff').textContent=left(g.state());$('hints').textContent=lab()?'—':`${ph}/${MAXH}`;
+ $('stacks').replaceChildren(...g.pegs.map((p,i)=>{const c=el('div','stk'),v=p.values().reverse();c.append(el('h4','',`Stack ${L[i]}`));
+  if(!v.length)c.append(el('div','cell empty','empty'));
+  v.forEach((d,j)=>{const x=el('div','cell'+(j===0?' top':'')+(j===0&&last&&last.to===i?' flash':''),d);x.style.setProperty('--c',COL[d]);c.append(x)});return c}));
+ $('history').replaceChildren(...g.history.map(h=>el('li','',desc(h))));$('history').scrollTop=1e9;
+ $('step').textContent=`Step ${step} / ${seq.length}`;
+ $('controls').hidden=lab();$('playback').hidden=!lab();$('lab').hidden=!lab();$('overlay').hidden=clock.deadline!==null||lab();
+ const on=active();for(const id of['hint','undo','restart'])$(id).disabled=!on||over;
+ $('hint').disabled||=ph>=MAXH;$('undo').disabled||=!game.history.length;
+ $('prev').disabled=step===0;$('next').disabled=$('auto').disabled=step===seq.length;
+ document.querySelectorAll('#levels button').forEach(b=>{b.classList.toggle('on',+b.dataset.n===g.n);b.disabled=!lab()&&clock.deadline!==null&&!on});
+ $('tabPlay').setAttribute('aria-selected',!lab());$('tabLab').setAttribute('aria-selected',lab());
+ document.querySelectorAll('#tree [data-m]').forEach(e=>e.classList.toggle('active',lab()&&+e.dataset.m===step));
+ document.querySelectorAll('#chart div').forEach(e=>e.classList.toggle('cur',+e.dataset.n===g.n));
+ onRender();
+}
+
+/* Runs a state change and animates the top disk: lift off the source, travel over, drop onto the destination. */
+function mv(fn,from,to){
+ const s=document.querySelector(`.peg:nth-child(${from+1}) .disk`),r0=s&&s.getBoundingClientRect(),err=fn();render();
+ if(err||!r0||REDUCED){if(!err)sfx('drop');return err}
+ const d=document.querySelector(`.peg:nth-child(${to+1}) .disk`),r1=d.getBoundingClientRect(),pg=d.parentElement.getBoundingClientRect(),dx=r0.left-r1.left,dy=r0.top-r1.top,up=pg.top+6-r1.top;
+ d.style.zIndex=6;d.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:`translate(${dx}px,${up}px)`,offset:.3},{transform:`translate(0,${up}px)`,offset:.7},{transform:'translate(0,0)'}],{duration:480,easing:'ease-in-out'}).onfinish=()=>{d.style.zIndex='';sfx('drop');burst(d)};
+ return err}
+function bad(i,e){sfx('bad');msg(e);$('errors').textContent='Rejected: '+e;shakeAt=i;render()}
+
+function choose(i){
+ if(!active()||over||lab())return;hl=null;
+ if(sel===null){if(game.pegs[i].isEmpty())return bad(i,'Source peg contains no disks.');sel=i;sfx('lift');msg('Disk lifted. Choose a destination peg.');return render()}
+ const a=sel;sel=null;
+ const e=mv(()=>{const r=game.move(a,i);if(!r)last={from:a,to:i};return r},a,i);
+ if(e)return bad(i,e);
+ total++;$('errors').textContent='';const m=game.history.at(-1);msg(desc(m));$('operation').textContent=`peek() compares disk ${m.disk}; pop() from ${L[a]}, push() onto ${L[i]}.`;if(game.won())setTimeout(victory,520)}
+
+function setLevel(n){stop();game=new Game(n);demo=new Game(n);seq=solve(n);step=0;sel=null;hl=null;last=null;over=false;ph=0;t0=Date.now();$('errors').textContent='';$('operation').textContent='The top element is removed first (LIFO).';buildLab();render()}
+function reset(n){setLevel(n);msg('Select a source peg.')}
+function setTab(t){stop();tab=t;sel=null;hl=null;last=null;if(lab()){demo=new Game(game.n);seq=solve(game.n);step=0;msg('Explore the optimal solution step by step.')}else{seq=solve(game.n);step=0;msg(clock.deadline===null?'Pick a level, then start the challenge.':'Back to your puzzle.')}buildLab();render()}
+
+function stat(v,l){const d=el('div');d.append(el('b','',v),el('span','',l));return d}
+function show(title,stars,big,stats,adv){$('spark').replaceChildren();$('summaryTitle').textContent=title;$('stars').textContent=stars;$('big').textContent=big;$('summaryBody').replaceChildren(...stats.map(s=>stat(...s)));$('advance').hidden=!adv;if(!$('summary').open)$('summary').showModal()}
+function victory(){over=true;done++;levels.add(game.n);const min=2**game.n-1,m=game.history.length,e=100*min/m,s=e>=100?3:e>=70?2:1;render();
+ sfx('win');confetti();setTimeout(()=>{show('Puzzle complete',' ★'.repeat(s).trim()+' ☆'.repeat(3-s),e.toFixed(0)+'% efficient',[[`${m} / ${min}`,'moves (optimal)'],[`${ph}`,'hints used'],[`${Math.round((Date.now()-t0)/1000)}s`,'time on puzzle'],[`${clock.remaining()}s`,'time left']],game.n<5);spark()},RM?0:1100)}
+function tick(){const r=clock.remaining(),cls=r<=60?'critical':r<=300?'warning':'';document.body.className=cls;if(clock.deadline!==null&&r!==lastR){lastR=r;if(r>0&&r<=10)sfx('tick')}$('timer').textContent=`${String(Math.floor(r/60)).padStart(2,'0')}:${String(r%60).padStart(2,'0')}`;$('timer').className=cls;$('bar').className=cls;$('barFill').style.width=r/12+'%';
+ if(clock.deadline!==null&&r<=300&&warn===0){warn=1;msg('Five minutes remaining.');sfx('warn')}
+ if(clock.deadline!==null&&r<=60&&warn<2){warn=2;msg('One minute remaining.');sfx('warn')}
+ if(r===0&&!expired){expired=true;stop();sel=null;sfx('lose');show("Time's up!",'',`${done} solved`,[[done,'puzzles completed'],[[...levels].sort().join(', ')||'None','levels cleared'],[total,'moves made'],[hints,'hints used']],false);render()}}
+
+function buildLab(){
+ const n=(lab()?demo:game).n;$('chart').replaceChildren(...[1,2,3,4,5].map(k=>{const d=el('div','',`${k} disk${k>1?'s':''}: ${2**k-1} moves`);d.dataset.n=k;d.style.width=Math.max(18,(2**k-1)/31*100)+'%';return d}));
+ const nodes=[],edges=[];let m=0;(function f(k,a,b,c,d){if(k<1)return null;const l=f(k-1,a,c,b,d+1),me={k,a,c,d,m:++m};nodes.push(me);const r=f(k-1,b,a,c,d+1);if(l){edges.push([me,l]);l.parent=me}if(r){edges.push([me,r]);r.parent=me}return me})(n,0,1,2,0);treeNodes=nodes;
+ const W=70,H=66,ns='http://www.w3.org/2000/svg',S=(t,a,x)=>{const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(x!==undefined)e.textContent=x;return e},X=p=>(p.m-.5)*W,svg=S('svg',{width:nodes.length*W,height:n*H,viewBox:`0 0 ${nodes.length*W} ${n*H}`,class:'tree-svg',role:'img','aria-label':`Recursive execution tree for ${n} disks`});
+ edges.forEach(([p,c])=>svg.append(S('path',{d:`M${X(p)} ${p.d*H+44}V${c.d*H-8}H${X(c)}V${c.d*H}`})));
+ nodes.forEach(p=>{const g=S('g',{class:p.k===1?'base':'','data-m':p.m});g.append(S('rect',{x:X(p)-31,y:p.d*H,width:62,height:44,rx:8}),S('text',{x:X(p),y:p.d*H+18},`#${p.m} · disk ${p.k}`),S('text',{x:X(p),y:p.d*H+34},`${L[p.a]} → ${L[p.c]}`));svg.append(g)});
+ $('tree').replaceChildren(svg);$('treeNote').textContent=`${n} disks, ${nodes.length} calls. Nodes are ordered left to right by move number; green outlines are base cases.`}
+
+$('start').onclick=()=>{sfx('start');clock.start();t0=Date.now();msg('Select a source peg.');render()};
+document.querySelectorAll('#levels button').forEach(b=>b.onclick=()=>{const n=+b.dataset.n;if(lab()){stop();demo=new Game(n);seq=solve(n);step=0;last=null;buildLab();return render()}clock.deadline===null?setLevel(n):active()&&reset(n)});
+$('restart').onclick=()=>{if(active())reset(game.n)};
+$('hint').onclick=()=>{if(!active()||over||ph>=MAXH)return;const m=hint(game.state());if(m){hints++;ph++;hl=m;sel=null;sfx('hint');msg(`Hint ${ph}/${MAXH}: ${desc(m)}`);render()}};
+$('undo').onclick=()=>{if(!active()||over||!game.history.length)return;const h=game.history.at(-1);sel=null;hl=null;$('errors').textContent='';last={from:h.to,to:h.from};mv(()=>{game.undo()},h.to,h.from);msg('Previous state restored.');$('operation').textContent='Undo reverses the last pop/push pair.'};
+function next(){if(step>=seq.length){stop();return}const m=seq[step++];last={from:m.from,to:m.to};mv(()=>{demo.move(m.from,m.to)},m.from,m.to);msg(desc(m));$('operation').textContent=`pop() from ${L[m.from]}, push() onto ${L[m.to]}.`;if(step===seq.length)stop()}
+$('next').onclick=()=>{stop();next()};
+$('prev').onclick=()=>{if(!step)return;stop();const m=seq[--step];last={from:m.to,to:m.from};mv(()=>{demo.undo()},m.to,m.from);msg('Previous learning step.')};
+$('auto').onclick=()=>{if(!play)play=setInterval(next,900)};$('pause').onclick=stop;
+$('tabPlay').onclick=()=>setTab('play');$('tabLab').onclick=()=>setTab('lab');
+$('close').onclick=()=>$('summary').close();
+$('advance').onclick=()=>{if(active()&&game.n<5){$('summary').close();reset(game.n+1)}};
+document.addEventListener('keydown',e=>{if($('summary').open||lab()||e.ctrlKey||e.metaKey||e.altKey)return;const k=+e.key;if(k>=1&&k<=3)choose(k-1)});
+setInterval(tick,200);buildLab();tick();render();
+</script></body></html>
